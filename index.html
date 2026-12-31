@@ -13,7 +13,7 @@
 <style>
 :root{--navy:#173a5e;--gold:#c59a45;--mist:#eef3f7;--ink:#24303b}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+
 body{font-family:"Noto Sans TC",sans-serif;color:var(--ink);line-height:1.8}
 h1,h2{font-family:"Noto Serif TC",serif;color:var(--navy)}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 4%}
@@ -53,12 +53,23 @@ h3{margin:16px 0 12px;color:var(--navy)}
 .card img{width:100%;margin-bottom:10px}
 .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1100px;margin:0 auto 24px}
 .videos iframe{height:auto;aspect-ratio:16/9;max-width:none}
+.btn{display:inline-block;padding:10px 24px;border:0;border-radius:6px;background:var(--navy);color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+form{max-width:480px;margin:0 auto 24px;text-align:left}
+label{display:block;margin-bottom:10px}
+label input,textarea{display:block;width:100%;padding:8px;border:1px solid #bbc6d0;border-radius:6px;font:inherit}
+.trap{position:absolute;left:-9999px}
+form .btn,#msg{display:block;margin:8px auto;text-align:center}
+.brand{text-decoration:none}
+nav a[aria-current]{border-color:var(--gold);font-weight:700}
+body{display:flex;flex-direction:column;min-height:100vh}
+footer{margin-top:auto}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><img src="logo.png.png" alt="青埔浸信會 logo"><h1>青埔浸信會</h1></div>
+  <a class="brand" href="#home"><img src="logo.png.png" alt="青埔浸信會 logo"><h1>青埔浸信會</h1></a>
   <nav>
+    <a href="#home">首頁</a>
     <a href="#about">關於我們</a><a href="#group">團契聚會</a><a href="#news">最新消息</a>
     <a href="#media">媒體專區</a><a href="#join">歡迎加入我們</a><a href="#give">奉獻資訊</a>
   </nav>
@@ -93,7 +104,24 @@ h3{margin:16px 0 12px;color:var(--navy)}
 <section id="news"><h2>最新消息</h2><div id="newsBox">資料載入中…</div></section>
 <section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
 <p>歡迎訂閱我們的 <a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">YouTube 頻道</a>，觀看更多影片</p></section>
-<section><h2>更多內容建置中</h2><p id="join">歡迎加入我們</p><p id="give">奉獻資訊</p></section>
+<section id="join"><h2>歡迎加入我們</h2><p>歡迎您來參加聚會！電話：<a href="tel:034220395">03-4220395</a>　LINE：<a href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">@321fsifd</a></p>
+<h3>留下您的聯絡方式</h3>
+<form id="contact">
+<label>姓名<input name="name" required maxlength="50"></label>
+<label>連絡電話<input name="phone" type="tel" maxlength="30"></label>
+<label>Email<input name="email" type="email" maxlength="100"></label>
+<label>留言<textarea name="message" rows="4" maxlength="1000"></textarea></label>
+<input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p><small>您填寫的資料僅供教會同工與您聯繫使用。</small></p>
+<button class="btn">送出</button>
+<p id="msg" role="status"></p>
+</form>
+<h3>為您禱告</h3><a class="btn" href="https://forms.gle/PaEMjgXeMfoKa4bEA" target="_blank" rel="noopener">填寫代禱表單</a></section>
+
+<section id="give" class="soon"><h2>奉獻資訊</h2>
+<p>銀行：渣打銀行新明分行（052-0225）<br>戶名：財團法人台灣省桃園縣中華基督教中壢浸信會<br>帳號：<strong id="acct">03153000083627</strong></p>
+<p><button class="btn" onclick="navigator.clipboard.writeText('03153000083627').then(()=>this.textContent='已複製')">複製帳號</button></p>
+<h3>奉獻登錄</h3><p><img width="180" alt="奉獻登錄表單 QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACe0lEQVR4nO2bUYrjMAyGf20CfXRgDtCjODfYIw17pL1BfJQeYMB+LDj8+yA7SbdddobJZGqQH0LtfA+CH8mSogrxkRV+fAgHjDfeeOONN974f/FSVq+HMmIWGTELkOq78UB7jN+Z9yTJCCCoyB35S07UXyR5y3+1PcbvzKfioTK6qwCph7xGQM8Wx35e+41/vPq7k9SDQAbDOR9vj/FfzPsIIIgI/EWE03fbY/yneOjlWu7fjoCrXutJwsd6/3qSnJ7NfuPfxQcRERkA+MtJVQVSDwCzps/H2mP8Trz677oAFCcm491b8982eRlTqX/JOAt5OVFGl1HrX8ufG+UXD83Qx+RyPYsdNd3ydv+2ytf8KnYsATl2hFelSU4u1+6H6dsgv+TPGTV1LkqryIzY+rTp2xiPtfnIqT5KLHYZgCM51Sal6dsaX/1Sw3DW/kbpavxVCZu+DfKbXEqj8uaF5led+W/D/K3/rk2sqvmEmm6Zvi3yN/VR7FhyqQhsaybz31b5bX20lXbJqQFou9Lu3xb5rZY+brfb0BzNfxvll8ZjRwnnXLdpgPg4CJAGAO4qPMYe4/fll/iMEoY1tapXr66lSWn+2xr/8PvR2uTQB+rW9G2N14Bcv+52mWGcdUdg7oH0kgF01ZWfzX7j38WX0heQV7IOcaRT+eWZIeOR9hi/M5+WCWdAhzhEzrlMYiEtk1jPar/xj9fd/GQYInR+A0nAcgaIn46wx/h9+Tt9/e8+MwxvPeFyjzCWc6uPmuSrvo4AEsBwvgrgAAAdxceXjPDzrXLPZr/x/1nr918AZSBHG86TK+M665Cs1Uet8WL/7zbeeOONN974w/k/dZY4eXvIP2kAAAAASUVORK5CYII="></p><a class="btn" href="https://forms.gle/izK42dGxRTeh8DbL9" target="_blank" rel="noopener">填寫奉獻登錄表單</a></section>
 
 <footer>青埔浸信會</footer>
 
@@ -207,6 +235,29 @@ fetch(API).then(r => r.json()).then(d => {
     }).join("") + "</div>";
   }).join("");
 }).catch(e => console.log("讀取試算表失敗", e));
+document.getElementById("contact").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, msg = document.getElementById("msg"), btn = f.querySelector("button");
+  if (!f.phone.value.trim() && !f.email.value.trim()) { msg.textContent = "請至少留下電話或 Email"; return; }
+  btn.disabled = true; msg.textContent = "傳送中…";
+  try {
+    const r = await fetch(API, {method: "POST", body: new URLSearchParams(new FormData(f))});
+    if (!(await r.json()).ok) throw 0;
+    f.reset(); msg.textContent = "已收到，謝謝您！同工會與您聯繫。";
+  } catch { msg.textContent = "傳送失敗，請稍後再試，或來電 03-4220395。"; }
+  btn.disabled = false;
+};
+// 分頁切換：網址的 # 決定顯示哪一頁
+function route(){
+  const h = location.hash.slice(1);
+  const page = [...document.querySelectorAll("body > section[id]")].find(x => x.id === h);
+  document.querySelectorAll("body > section, .slider").forEach(el => el.hidden = page ? el !== page : !!el.id);
+  document.querySelectorAll("nav a").forEach(a =>
+    a.hash === "#" + (page ? h : "home") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
 </script>
 </body>
 </html>
