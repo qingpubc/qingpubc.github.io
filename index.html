@@ -106,6 +106,24 @@ footer .line:hover{background:var(--gold);color:var(--navy)}
 .time small,.time a{color:#556579}
 .traffic>div{color:var(--navy);box-shadow:0 4px 16px #173a5e26}
 .dark .btn{background:var(--gold);color:var(--navy);font-weight:700}
+#group{padding:0}
+.team-row{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center;max-width:1100px;margin:24px auto 0;text-align:left}
+.rev .gallery{order:2}
+.gallery{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:8px;align-items:center}
+.gallery figure{height:170px;border-radius:8px;overflow:hidden;background:var(--mist);color:#6f7d8c;display:grid;place-items:center;font-size:.85rem;box-shadow:0 14px 24px #0005}
+.gallery figure:nth-child(2){height:270px}
+.gallery img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;animation:slide .6s}
+@keyframes slide{from{transform:translateX(-30px);opacity:.3}}
+.words{margin-bottom:18px;text-indent:2em}
+#zoom{width:auto;max-width:94vw;padding:6px}
+#zoom img{display:block;width:auto;max-width:90vw;max-height:80vh}
+#small{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:18px;max-width:1000px;margin:18px auto 0}
+#small .card{display:flex;flex-direction:column;align-items:center;max-width:none;padding:20px 8px;color:var(--navy);border:0;border-radius:10px}
+#small svg{width:46px;height:46px;fill:var(--gold)}
+#small span{white-space:pre-line}
+@media(max-width:800px){.team-row{grid-template-columns:1fr}.rev .gallery{order:0}#small{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.gallery figure{height:100px}.gallery figure:nth-child(2){height:170px}}
+@media(prefers-reduced-motion:reduce){.gallery img{animation:none}}
 </style>
 </head>
 <body>
@@ -154,8 +172,15 @@ footer .line:hover{background:var(--gold);color:var(--navy)}
   <div><h3>🚇 機場捷運</h3><p>搭至「A18 高鐵桃園站」，出站後步行前往</p></div>
   <div><h3>🚌 公車</h3><p><strong>L209</strong>：中壢區免費公車（青埔灰線），同心公園站下車</p><p><strong>5081、5081A</strong>：桃園客運（中壢－高鐵桃園站），青埔致遠一路口（青埔國小附近）下車</p><p><strong>5087、5087A</strong>：桃園客運，廣天寺站下車</p></div>
 </div></div></section>
-<section id="group" class="soon"><h2>團契聚會</h2><div class="cards" id="groupBox">資料載入中…</div>
-<h2>小組聚會</h2><p>點選小組看介紹</p><div class="cards" id="small"></div></section>
+<section id="group">
+<div class="band dark"><h2>青少年團契</h2><div class="team-row">
+<div class="gallery" data-prefix="youth"><figure></figure><figure></figure><figure></figure></div>
+<div class="about-team" data-key="青少年牧區">資料載入中…</div></div></div>
+<div class="band"><h2>兒童牧區</h2><div class="team-row rev">
+<div class="gallery" data-prefix="kids"><figure></figure><figure></figure><figure></figure></div>
+<div class="about-team" data-key="兒童牧區">資料載入中…</div></div></div>
+<div class="band dark"><h2>小組聚會</h2><p>點選小組看介紹</p><div id="small"></div></div></section>
+<dialog id="zoom" onclick="this.close()"><img alt="放大照片"></dialog>
 <dialog id="dlg"><button onclick="dlg.close()">關閉 ✕</button><div id="dlgBody"></div></dialog>
 <section id="news"><h2>最新消息</h2><div id="newsBox">資料載入中…</div></section>
 <section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
@@ -249,15 +274,30 @@ fetch(API).then(r => r.json()).then(d => {
   if (d.info) {
     const rows = d.info.filter(r => r[0] === "聚會時間");
     if (rows.length) drawTimes(rows);
-    document.getElementById("groupBox").innerHTML = cards(["青少年牧區","兒童牧區"]);
+    document.querySelectorAll(".about-team").forEach(el => {
+      const get = k => (d.info.find(r => r[0] === el.dataset.key && r[1] === k) || [])[2] || "";
+      el.innerHTML = `<p class="words">${esc(get("聚會方式"))}</p><p><strong>聚會時間：</strong>${esc(get("聚會時間"))}<br><strong>聚會地點：</strong>${esc(get("聚會地點"))}</p>`;
+    });
   }
   const groups = (d.groups || []).filter(g => g[0]);
   const box = document.getElementById("small");
-  box.innerHTML = groups.map(g => `<button class="card"><h3>${esc(g[0])}</h3>${esc(g[1])}</button>`).join("");
+  const icons = {
+    "生命樹":"M12 2a6 6 0 0 1 6 6 4.500 4.500 0 0 1-1 9h-4v5h-2v-5H7a4.500 4.500 0 0 1-1-9 6 6 0 0 1 6-6z",
+    "活石弟兄":"M2 20l6-11 4 5 3-8 7 14z",
+    "姊妹會":"M12 2a4 4 0 0 1 2 7 4 4 0 1 1 1 6 4 4 0 1 1-6 0 4 4 0 1 1 1-6 4 4 0 0 1 2-7z",
+    "活悅姊妹":"M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5 2.500-8L2 9h7z",
+    "珍愛":"M12 21S2 14.500 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 6.500-10 13-10 13z",
+    "夫妻":"M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z",
+    "活水社青":"M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z",
+    "職場":"M9 3h6v4h7v14H2V7h7zm2 2v2h2V5z"
+  };
+  const short = n => n.trim().replace(/小組$/, "");
+  const title = n => ["珍愛","夫妻","職場"].includes(short(n)) ? short(n) + "小組" : n;
+  box.innerHTML = groups.map(g => `<button class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[short(g[0])] || icons["生命樹"]}"/></svg><h3>${esc(title(g[0]))}</h3><span>${esc(g[1].replace(/\s*(?=[（(])/, "\n"))}</span></button>`).join("");
   box.querySelectorAll("button").forEach((btn, i) => btn.onclick = () => {
     const [name, time, place, intro, photos = ""] = groups[i];
     const list = photos.split(/[,，、]/).map(f => f.trim()).filter(Boolean);
-    document.getElementById("dlgBody").innerHTML = `<h2>${esc(name)}</h2><p>${esc(time)}<br>${esc(place)}</p>` +
+    document.getElementById("dlgBody").innerHTML = `<h2>${esc(title(name))}</h2><p>${esc(time)}<br>${esc(place)}</p>` +
       (list.length ? `<img src="${encodeURIComponent(list[0])}" alt="小組照片">` : "") + `<p>${esc(intro)}</p>`;
     let k = 0;
     const t = setInterval(() => {
@@ -345,6 +385,36 @@ function drawTimes(rows){
   }).join("");
 }
 drawTimes([["","成人主日","每週日上午10:00-11:30"],["","青年崇拜","每週日上午10:00-11:30"],["","兒童主日學","週日上午10:00-11:30","3樓兒主教室"],["","禱告會","週三晚上7:30-9:00"]]);
+
+// 牧區相片：上傳 youth1、youth2… 或 kids1、kids2…（jpg 或 png）即自動輪播
+const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src; });
+document.querySelectorAll(".gallery").forEach(async g => {
+  const figs = g.querySelectorAll("figure");
+  figs.forEach(f => f.textContent = "活動照片");
+  const list = [];
+  for (let k = 1; k <= 20; k++) {
+    let found = null;
+    for (const x of [".jpg", ".jpg.jpg", ".JPG", ".jpg.JPG", ".png", ".png.png", ".jpeg"])
+      if ((found = await load(g.dataset.prefix + k + x))) break;
+    if (!found) break;
+    list.push(found);
+  }
+  if (!list.length) return;
+  let c = 0;
+  const draw = () => figs.forEach((f, j) => {
+    const img = new Image();
+    img.src = list[(c + j - 1 + list.length) % list.length];
+    img.alt = "活動照片";
+    img.onclick = () => { const z = document.getElementById("zoom"); z.querySelector("img").src = img.src; z.showModal(); };
+    f.replaceChildren(img);
+  });
+  draw();
+  setInterval(() => {
+    if (document.getElementById("zoom").open || list.length < 2) return;
+    c = (c - 1 + list.length) % list.length; // 照片往右移動
+    draw();
+  }, 4000);
+});
 </script>
 </body>
 </html>
