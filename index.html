@@ -40,6 +40,15 @@ h2{font-size:1.7rem;margin-bottom:20px}
 .soon div{padding:10px 0;scroll-margin-top:20px}
 footer{background:var(--navy);color:#fff;text-align:center;padding:24px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slider img{transition:none}}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px;max-width:1100px;margin:0 auto 32px}
+.card{flex:1 1 280px;max-width:520px;background:#fff;border-top:4px solid var(--gold);box-shadow:0 2px 10px #0001;padding:20px;text-align:left;white-space:pre-line;overflow-wrap:anywhere}
+.card h3{color:var(--navy);margin-bottom:8px}
+button.card{flex:0 1 220px;font:inherit;cursor:pointer;text-align:center;transition:transform .2s}
+button.card:hover,button.card:focus{transform:scale(1.08)}
+iframe{width:100%;max-width:900px;height:340px;border:0}
+dialog{margin:auto;width:min(92vw,620px);max-height:85vh;padding:20px;border:0;border-radius:10px}
+dialog::backdrop{background:#0009}
+dialog img{width:100%;max-height:360px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -72,11 +81,12 @@ footer{background:var(--navy);color:#fff;text-align:center;padding:24px}
   <div class="team" id="team"></div>
 </section>
 
-<section class="soon">
-  <h2>更多內容建置中</h2>
-  <div id="about">關於我們</div><div id="group">團契聚會</div><div id="news">最新消息</div>
-  <div id="media">媒體專區</div><div id="join">歡迎加入我們</div><div id="give">奉獻資訊</div>
-</section>
+<section id="about"><h2>關於我們</h2><div class="cards" id="aboutBox">資料載入中…</div>
+<iframe title="教會地圖" loading="lazy" src="https://maps.google.com/maps?q=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E9%9D%92%E5%9F%94%E5%85%AD%E8%A1%97246%E8%99%9F&z=16&output=embed"></iframe></section>
+<section id="group" class="soon"><h2>團契聚會</h2><div class="cards" id="groupBox">資料載入中…</div>
+<h2>小組聚會</h2><p>點選小組看介紹</p><div class="cards" id="small"></div></section>
+<dialog id="dlg"><button onclick="dlg.close()">關閉 ✕</button><div id="dlgBody"></div></dialog>
+<section class="soon"><h2>更多內容建置中</h2><div id="news">最新消息</div><div id="media">媒體專區</div><div id="join">歡迎加入我們</div><div id="give">奉獻資訊</div></section>
 
 <footer>青埔浸信會</footer>
 
@@ -132,6 +142,35 @@ fetch(API).then(r => r.json()).then(d => {
     n = 0;
     show(0);
   }
+  // 關於我們、團契聚會
+  const link = t => esc(t)
+    .replace(/https?:\/\/[^\s<&]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+    .replace(/@321fsifd/g, '<a href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">@321fsifd</a>');
+  const cards = names => names.map(name => {
+    const rows = (d.info || []).filter(r => r[0] === name);
+    return rows.length ? `<div class="card"><h3>${name}</h3>${rows.map(r => `<strong>${esc(r[1])}</strong>：${link(r[2])}`).join("\n")}</div>` : "";
+  }).join("");
+  if (d.info) {
+    document.getElementById("aboutBox").innerHTML = cards(["聚會時間","聯絡資訊","交通方式"]);
+    document.getElementById("groupBox").innerHTML = cards(["青少年牧區","兒童牧區"]);
+  }
+  const groups = (d.groups || []).filter(g => g[0]);
+  const box = document.getElementById("small");
+  box.innerHTML = groups.map(g => `<button class="card"><h3>${esc(g[0])}</h3>${esc(g[1])}</button>`).join("");
+  box.querySelectorAll("button").forEach((btn, i) => btn.onclick = () => {
+    const [name, time, place, intro, photos = ""] = groups[i];
+    const list = photos.split(/[,，、]/).map(f => f.trim()).filter(Boolean);
+    document.getElementById("dlgBody").innerHTML = `<h2>${esc(name)}</h2><p>${esc(time)}<br>${esc(place)}</p>` +
+      (list.length ? `<img src="${encodeURIComponent(list[0])}" alt="小組照片">` : "") + `<p>${esc(intro)}</p>`;
+    let k = 0;
+    const t = setInterval(() => {
+      const img = document.querySelector("#dlgBody img");
+      if (img && list.length > 1) img.src = encodeURIComponent(list[++k % list.length]);
+    }, 3000);
+    const dlg = document.getElementById("dlg");
+    dlg.onclose = () => clearInterval(t);
+    dlg.showModal();
+  });
 }).catch(e => console.log("讀取試算表失敗", e));
 </script>
 </body>
