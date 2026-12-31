@@ -125,6 +125,15 @@ footer .line:hover{background:var(--gold);color:var(--navy)}
 @media(max-width:500px){.gallery figure{height:100px}.gallery figure:nth-child(2){height:170px}}
 @media(prefers-reduced-motion:reduce){.gallery img{animation:none}}
 footer{border-top:3px solid var(--gold)}
+.gallery{display:flex;height:300px;align-items:center}
+.gallery figure,.gallery figure:nth-child(2){flex:1 1 0;min-width:0;height:190px;transition:flex-grow .35s,height .35s}
+.gallery figure:nth-child(2){flex-grow:2.2;height:260px}
+.gallery:hover figure:nth-child(2){flex-grow:1;height:190px}
+.gallery figure:nth-child(n):hover{flex-grow:3;height:300px}
+#dlg h2{font-size:1.5rem}
+#dlg h2 small{font-family:"Noto Sans TC",sans-serif;font-size:.9rem;font-weight:400;color:#556579}
+#dlg .close{display:block;margin:18px auto 0}
+@media(max-width:500px){.gallery{height:190px}.gallery figure,.gallery figure:nth-child(2){height:120px}.gallery figure:nth-child(2){height:170px}.gallery figure:nth-child(n):hover{height:190px}}
 </style>
 </head>
 <body>
@@ -182,7 +191,7 @@ footer{border-top:3px solid var(--gold)}
 <div class="about-team" data-key="兒童牧區">資料載入中…</div></div></div>
 <div class="band dark"><h2>小組聚會</h2><p>點選小組看介紹</p><div id="small"></div></div></section>
 <dialog id="zoom" onclick="this.close()"><img alt="放大照片"></dialog>
-<dialog id="dlg"><button onclick="dlg.close()">關閉 ✕</button><div id="dlgBody"></div></dialog>
+<dialog id="dlg"><div id="dlgBody"></div><button class="btn close" onclick="dlg.close()">關閉 ✕</button></dialog>
 <section id="news"><h2>最新消息</h2><div id="newsBox">資料載入中…</div></section>
 <section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
 <p>歡迎訂閱我們的 <a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">YouTube 頻道</a>，觀看更多影片</p></section>
@@ -298,8 +307,9 @@ fetch(API).then(r => r.json()).then(d => {
   box.querySelectorAll("button").forEach((btn, i) => btn.onclick = () => {
     const [name, time, place, intro, photos = ""] = groups[i];
     const list = photos.split(/[,，、]/).map(f => f.trim()).filter(Boolean);
-    document.getElementById("dlgBody").innerHTML = `<h2>${esc(title(name))}</h2><p>${esc(time)}<br>${esc(place)}</p>` +
-      (list.length ? `<img src="${encodeURIComponent(list[0])}" alt="小組照片">` : "") + `<p>${esc(intro)}</p>`;
+    const when = time.replace(/[（(](.*?)[）)]/, "，$1");
+    document.getElementById("dlgBody").innerHTML = `<h2>${esc(title(name))} <small>（${esc(when)}／${esc(place)}）</small></h2><p>${esc(intro)}</p>` +
+      (list.length ? `<img src="${encodeURIComponent(list[0])}" alt="小組照片">` : "");
     let k = 0;
     const t = setInterval(() => {
       const img = document.querySelector("#dlgBody img");
@@ -308,6 +318,7 @@ fetch(API).then(r => r.json()).then(d => {
     const dlg = document.getElementById("dlg");
     dlg.onclose = () => clearInterval(t);
     dlg.showModal();
+    dlg.scrollTop = 0;
   });
   // 最新消息
   const news = (d.news || []).filter(r => r[1]);
@@ -411,7 +422,7 @@ document.querySelectorAll(".gallery").forEach(async g => {
   });
   draw();
   setInterval(() => {
-    if (document.getElementById("zoom").open || list.length < 2) return;
+    if (document.getElementById("zoom").open || g.matches(":hover") || list.length < 2) return;
     c = (c - 1 + list.length) % list.length; // 照片往右移動
     draw();
   }, 4000);
