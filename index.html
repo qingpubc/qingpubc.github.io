@@ -49,6 +49,10 @@ iframe{width:100%;max-width:900px;height:340px;border:0}
 dialog{margin:auto;width:min(92vw,620px);max-height:85vh;padding:20px;border:0;border-radius:10px}
 dialog::backdrop{background:#0009}
 dialog img{width:100%;max-height:360px;object-fit:contain}
+h3{margin:16px 0 12px;color:var(--navy)}
+.card img{width:100%;margin-bottom:10px}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1100px;margin:0 auto 24px}
+.videos iframe{height:auto;aspect-ratio:16/9;max-width:none}
 </style>
 </head>
 <body>
@@ -86,7 +90,10 @@ dialog img{width:100%;max-height:360px;object-fit:contain}
 <section id="group" class="soon"><h2>團契聚會</h2><div class="cards" id="groupBox">資料載入中…</div>
 <h2>小組聚會</h2><p>點選小組看介紹</p><div class="cards" id="small"></div></section>
 <dialog id="dlg"><button onclick="dlg.close()">關閉 ✕</button><div id="dlgBody"></div></dialog>
-<section class="soon"><h2>更多內容建置中</h2><div id="news">最新消息</div><div id="media">媒體專區</div><div id="join">歡迎加入我們</div><div id="give">奉獻資訊</div></section>
+<section id="news"><h2>最新消息</h2><div id="newsBox">資料載入中…</div></section>
+<section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
+<p>歡迎訂閱我們的 <a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">YouTube 頻道</a>，觀看更多影片</p></section>
+<section><h2>更多內容建置中</h2><p id="join">歡迎加入我們</p><p id="give">奉獻資訊</p></section>
 
 <footer>青埔浸信會</footer>
 
@@ -171,6 +178,34 @@ fetch(API).then(r => r.json()).then(d => {
     dlg.onclose = () => clearInterval(t);
     dlg.showModal();
   });
+  // 最新消息
+  const news = (d.news || []).filter(r => r[1]);
+  document.getElementById("newsBox").innerHTML = ["活動資訊","社區課程"].map(c => {
+    const rows = news.filter(r => r[0] === c);
+    return `<h3>${c}</h3><div class="cards">` + (rows.length ? rows.map(r =>
+      `<div class="card">${r[4] ? `<img data-file="${esc(r[4].trim())}" alt="${esc(r[1])} 海報">` : ""}<h3>${esc(r[1])}</h3><strong>${esc(r[2])}</strong>\n${esc(r[3])}</div>`).join("") : "<p>敬請期待</p>") + "</div>";
+  }).join("");
+  document.querySelectorAll("img[data-file]").forEach(img => {
+    const tries = ["", ".jpg", ".jpg.jpg", ".png", ".png.png", ".JPG", ".jpeg"].map(x => img.dataset.file + x);
+    let i = 0;
+    img.onerror = () => ++i < tries.length ? img.src = encodeURIComponent(tries[i]) : img.remove();
+    img.src = encodeURIComponent(tries[0]);
+  });
+
+  // 媒體專區：每類顯示最新 6 支
+  const day = t => (String(t).match(/\d+/g) || []).map(x => x.padStart(2, "0")).join("");
+  const labels = {"主日崇拜":["講題","講員"], "詩班獻詩":["節期","曲名"], "兒主獻詩":["節期","曲名"], "特殊活動":["活動名稱","日期"]};
+  document.getElementById("mediaBox").innerHTML = Object.entries(labels).map(([c, [x, y]]) => {
+    const rows = (d.media || []).filter(r => r[0] === c && r[1])
+      .sort((p, q) => day(q[4]).localeCompare(day(p[4]))).slice(0, 6);
+    return `<h3>${c}</h3><div class="videos">` + rows.map(r => {
+      const id = (r[1].match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+      if (!id) return "";
+      const second = c === "特殊活動" ? r[4] : r[3];
+      return `<div><iframe loading="lazy" title="${esc(r[2])}" src="https://www.youtube.com/embed/${id}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <div><strong>${x}：</strong>${esc(r[2])}</div><div><strong>${y}：</strong>${esc(second)}</div>${c === "主日崇拜" ? `<div>${esc(r[4])}</div>` : ""}</div>`;
+    }).join("") + "</div>";
+  }).join("");
 }).catch(e => console.log("讀取試算表失敗", e));
 </script>
 </body>
