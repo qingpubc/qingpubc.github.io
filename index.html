@@ -143,6 +143,9 @@ footer{border-top:3px solid var(--gold)}
 #newsBox .card h3{margin:10px 0 4px}
 #newsBox .card img{transition:transform .3s}
 @media(hover:hover){#newsBox .card img:hover{transform:scale(1.12);position:relative;z-index:2;box-shadow:0 10px 28px #0006}}
+#news{padding:0}
+#newsBox .card{color:var(--ink);box-shadow:0 6px 20px #173a5e33}
+#newsBox .cards{margin:24px auto 0}
 </style>
 </head>
 <body>
@@ -201,7 +204,7 @@ footer{border-top:3px solid var(--gold)}
 <div class="band dark"><h2>小組聚會</h2><p>點選小組看介紹</p><div id="small"></div></div></section>
 <dialog id="zoom" onclick="this.close()"><img alt="放大照片"></dialog>
 <dialog id="dlg"><div id="dlgBody"></div><button class="btn close" onclick="dlg.close()">關閉 ✕</button></dialog>
-<section id="news"><h2>最新消息</h2><div id="newsBox">資料載入中…</div></section>
+<section id="news"><div id="newsBox">資料載入中…</div></section>
 <section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
 <p>歡迎訂閱我們的 <a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">YouTube 頻道</a>，觀看更多影片</p></section>
 <section id="join"><h2>歡迎加入我們</h2><p>歡迎您來參加聚會！電話：<a href="tel:034220395">03-4220395</a>　LINE：<a href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">@321fsifd</a></p>
@@ -333,8 +336,8 @@ fetch(API).then(r => r.json()).then(d => {
   const news = (d.news || []).filter(r => r[1]);
   document.getElementById("newsBox").innerHTML = ["活動資訊","社區課程"].map(c => {
     const rows = news.filter(r => r[0] === c);
-    return `<h3>${c}</h3><div class="cards">` + (rows.length ? rows.map(r =>
-      `<div class="card">${r[4] ? `<img data-file="${esc(r[4].trim())}" alt="${esc(r[1])} 海報">` : ""}<h3>${esc(r[1])}</h3><strong>${esc(r[2])}</strong>\n${esc(r[3])}</div>`).join("") : "<p>敬請期待</p>") + "</div>";
+    return `<div class="band${c === "活動資訊" ? " dark" : ""}"><h2>${c}</h2><div class="cards">` + (rows.length ? rows.map(r =>
+      `<div class="card">${r[4] ? `<img data-file="${esc(r[4].trim())}" alt="${esc(r[1])} 海報">` : ""}<h3>${esc(r[1])}</h3><strong>${esc(r[2])}</strong>\n${esc(r[3])}</div>`).join("") : "<p>敬請期待</p>") + "</div></div>";
   }).join("");
   document.querySelectorAll("img[data-file]").forEach(img => {
     img.onclick = () => { const z = document.getElementById("zoom"); z.querySelector("img").src = img.src; z.showModal(); };
