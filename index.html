@@ -134,6 +134,11 @@ footer{border-top:3px solid var(--gold)}
 #dlg h2 small{font-family:"Noto Sans TC",sans-serif;font-size:.9rem;font-weight:400;color:#556579}
 #dlg .close{display:block;margin:18px auto 0}
 @media(max-width:500px){.gallery{height:190px}.gallery figure,.gallery figure:nth-child(2){height:120px}.gallery figure:nth-child(2){height:170px}.gallery figure:nth-child(n):hover{height:190px}}
+#newsBox .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));align-items:stretch}
+#newsBox .cards>p{grid-column:1/-1}
+#newsBox .card{max-width:none;padding:14px}
+#newsBox .card img{display:block;width:100%;height:320px;object-fit:contain;background:var(--mist);cursor:zoom-in}
+#newsBox .card h3{margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -328,6 +333,7 @@ fetch(API).then(r => r.json()).then(d => {
       `<div class="card">${r[4] ? `<img data-file="${esc(r[4].trim())}" alt="${esc(r[1])} 海報">` : ""}<h3>${esc(r[1])}</h3><strong>${esc(r[2])}</strong>\n${esc(r[3])}</div>`).join("") : "<p>敬請期待</p>") + "</div>";
   }).join("");
   document.querySelectorAll("img[data-file]").forEach(img => {
+    img.onclick = () => { const z = document.getElementById("zoom"); z.querySelector("img").src = img.src; z.showModal(); };
     const tries = ["", ".jpg", ".jpg.jpg", ".png", ".png.png", ".JPG", ".jpeg"].map(x => img.dataset.file + x);
     let i = 0;
     img.onerror = () => ++i < tries.length ? img.src = encodeURIComponent(tries[i]) : img.remove();
