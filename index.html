@@ -1,12 +1,138 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>青埔浸信會</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青埔浸信會</title>
+<meta name="description" content="青埔浸信會官方網站：聚會時間、團契、最新消息與媒體專區。">
+<link rel="icon" href="logo.png.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"青埔浸信會","url":"https://qingpubc.github.io/"}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#173a5e;--gold:#c59a45;--mist:#eef3f7;--ink:#24303b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Noto Sans TC",sans-serif;color:var(--ink);line-height:1.8}
+h1,h2{font-family:"Noto Serif TC",serif;color:var(--navy)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 4%}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:52px}
+h1{font-size:1.5rem}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:var(--navy);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus{border-color:var(--gold)}
+.slider{position:relative;height:clamp(240px,52vw,600px);background:var(--navy);overflow:hidden}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+.slider img.on{opacity:1}
+.slider button{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border:0;border-radius:50%;background:#fffc;font-size:1.5rem;cursor:pointer}
+#prev{left:12px}#next{right:12px}
+section{padding:56px 6%;text-align:center}
+h2{font-size:1.7rem;margin-bottom:20px}
+.vision{background:var(--navy);color:#fff}
+.vision h2{color:#fff}
+.vision blockquote{max-width:34em;margin:auto;border-top:2px solid var(--gold);padding-top:18px}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;max-width:900px;margin:auto}
+.person{width:220px}
+.face{width:160px;height:160px;margin:0 auto 10px;border-radius:50%;background:var(--mist) center/cover}
+.soon{background:var(--mist)}
+.soon div{padding:10px 0;scroll-margin-top:20px}
+footer{background:var(--navy);color:#fff;text-align:center;padding:24px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slider img{transition:none}}
+</style>
 </head>
-<body style="font-family:sans-serif; text-align:center; padding:60px 20px">
-  <h1>青埔浸信會</h1>
-  <p>網站建置中，歡迎您！</p>
+<body>
+<header>
+  <div class="brand"><img src="logo.png.png" alt="青埔浸信會 logo"><h1>青埔浸信會</h1></div>
+  <nav>
+    <a href="#about">關於我們</a><a href="#group">團契聚會</a><a href="#news">最新消息</a>
+    <a href="#media">媒體專區</a><a href="#join">歡迎加入我們</a><a href="#give">奉獻資訊</a>
+  </nav>
+</header>
+
+<div class="slider">
+  <img class="on" src="photo1.jpg.jpg" alt="教會照片 1">
+  <img src="photo2.jpg.jpg" alt="教會照片 2">
+  <img src="photo3.jpg.jpg" alt="教會照片 3">
+  <img src="photo4.jpg.jpg" alt="教會照片 4">
+  <img src="photo5.jpg.JPG" alt="教會照片 5">
+  <button id="prev" aria-label="上一張">‹</button>
+  <button id="next" aria-label="下一張">›</button>
+</div>
+
+<section class="vision">
+  <h2>年度異象</h2>
+  <p style="font-size:1.6rem;margin-bottom:20px">好樹好果</p>
+  <blockquote>我是葡萄樹，你們是枝子。常在我裡面的，我也常在他裡面，這人就多結果子。你們多結果子，我父就因此得榮耀，你們也就是我的門徒了。<br>（約翰福音15:5,8）</blockquote>
+</section>
+
+<section>
+  <h2>牧養同工團隊</h2>
+  <div class="team" id="team"></div>
+</section>
+
+<section class="soon">
+  <h2>更多內容建置中</h2>
+  <div id="about">關於我們</div><div id="group">團契聚會</div><div id="news">最新消息</div>
+  <div id="media">媒體專區</div><div id="join">歡迎加入我們</div><div id="give">奉獻資訊</div>
+</section>
+
+<footer>青埔浸信會</footer>
+
+<script>
+// 牧者名單：2 到 9 人，photo 填照片檔名，沒有照片就留空
+const pastors = [
+  {name:"劉頌榮", title:"傳道", photo:""},
+  {name:"張雅婷", title:"師母", photo:""}
+];
+document.getElementById("team").innerHTML = pastors.map(p =>
+  `<div class="person"><div class="face" style="background-image:url('${p.photo}')"></div><strong>${p.name}</strong><div>${p.title}</div></div>`
+).join("");
+
+let slides = document.querySelectorAll(".slider img");
+let n = 0, timer;
+function show(i){
+  slides[n].classList.remove("on");
+  n = (i + slides.length) % slides.length;
+  slides[n].classList.add("on");
+  clearInterval(timer);
+  timer = setInterval(() => show(n + 1), 5000);
+}
+document.getElementById("prev").onclick = () => show(n - 1);
+document.getElementById("next").onclick = () => show(n + 1);
+show(0);
+
+// 從 Google 試算表讀取資料；讀不到時保留網頁原本的內容
+const API = "https://script.google.com/macros/s/AKfycbxLgznK07Fygsoni3m1Ssv-MKQHSzmG7clAt_mbg_1VTuQb0Z0Zm1lLnpUrAyRdFoE/exec";
+const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+fetch(API).then(r => r.json()).then(d => {
+  const set = Object.fromEntries(d.settings);
+  const v = document.querySelector(".vision");
+  if (set["年度異象"]) v.querySelector("p").textContent = set["年度異象"];
+  if (set["經文"]) v.querySelector("blockquote").innerHTML =
+    esc(set["經文"]) + "<br>（" + esc(set["經文出處"] || "") + "）";
+
+  const people = d.pastors.filter(r => r[0]).slice(0, 9);
+  if (people.length) document.getElementById("team").innerHTML = people.map(r =>
+    `<div class="person"><div class="face" ${r[2] ? `style="background-image:url('${encodeURIComponent(r[2].trim())}')"` : ""}></div><strong>${esc(r[0])}</strong><div>${esc(r[1])}</div></div>`
+  ).join("");
+
+  const files = d.slides.map(r => r[0].trim()).filter(Boolean);
+  if (files.length) {
+    slides.forEach(s => s.remove());
+    const before = document.getElementById("prev");
+    files.forEach((f, i) => {
+      const img = new Image();
+      img.src = encodeURIComponent(f);
+      img.alt = "教會照片 " + (i + 1);
+      before.before(img);
+    });
+    slides = document.querySelectorAll(".slider img");
+    n = 0;
+    show(0);
+  }
+}).catch(e => console.log("讀取試算表失敗", e));
+</script>
 </body>
 </html>
