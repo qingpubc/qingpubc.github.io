@@ -63,6 +63,11 @@ form .btn,#msg{display:block;margin:8px auto;text-align:center}
 nav a[aria-current]{border-color:var(--gold);font-weight:700}
 body{display:flex;flex-direction:column;min-height:100vh}
 footer{margin-top:auto}
+.brand img{height:clamp(64px,9vw,92px)}
+.brand h1{font-size:clamp(1.9rem,4.5vw,2.6rem)}
+footer a{color:#fff;overflow-wrap:anywhere}
+footer .line{display:inline-block;margin-top:12px;padding:12px 28px;border:2px solid #fff;border-radius:10px;background:#06803a;font-weight:700;text-decoration:none}
+footer .line:hover{background:#056b30}
 </style>
 </head>
 <body>
@@ -123,7 +128,12 @@ footer{margin-top:auto}
 <p><button class="btn" onclick="navigator.clipboard.writeText('03153000083627').then(()=>this.textContent='已複製')">複製帳號</button></p>
 <h3>奉獻登錄</h3><p><img width="180" alt="奉獻登錄表單 QR Code" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACe0lEQVR4nO2bUYrjMAyGf20CfXRgDtCjODfYIw17pL1BfJQeYMB+LDj8+yA7SbdddobJZGqQH0LtfA+CH8mSogrxkRV+fAgHjDfeeOONN974f/FSVq+HMmIWGTELkOq78UB7jN+Z9yTJCCCoyB35S07UXyR5y3+1PcbvzKfioTK6qwCph7xGQM8Wx35e+41/vPq7k9SDQAbDOR9vj/FfzPsIIIgI/EWE03fbY/yneOjlWu7fjoCrXutJwsd6/3qSnJ7NfuPfxQcRERkA+MtJVQVSDwCzps/H2mP8Trz677oAFCcm491b8982eRlTqX/JOAt5OVFGl1HrX8ufG+UXD83Qx+RyPYsdNd3ydv+2ytf8KnYsATl2hFelSU4u1+6H6dsgv+TPGTV1LkqryIzY+rTp2xiPtfnIqT5KLHYZgCM51Sal6dsaX/1Sw3DW/kbpavxVCZu+DfKbXEqj8uaF5led+W/D/K3/rk2sqvmEmm6Zvi3yN/VR7FhyqQhsaybz31b5bX20lXbJqQFou9Lu3xb5rZY+brfb0BzNfxvll8ZjRwnnXLdpgPg4CJAGAO4qPMYe4/fll/iMEoY1tapXr66lSWn+2xr/8PvR2uTQB+rW9G2N14Bcv+52mWGcdUdg7oH0kgF01ZWfzX7j38WX0heQV7IOcaRT+eWZIeOR9hi/M5+WCWdAhzhEzrlMYiEtk1jPar/xj9fd/GQYInR+A0nAcgaIn46wx/h9+Tt9/e8+MwxvPeFyjzCWc6uPmuSrvo4AEsBwvgrgAAAdxceXjPDzrXLPZr/x/1nr918AZSBHG86TK+M665Cs1Uet8WL/7zbeeOONN974w/k/dZY4eXvIP2kAAAAASUVORK5CYII="></p><a class="btn" href="https://forms.gle/izK42dGxRTeh8DbL9" target="_blank" rel="noopener">填寫奉獻登錄表單</a></section>
 
-<footer>青埔浸信會</footer>
+<footer>
+  <p><strong>青埔浸信會</strong></p>
+  <p>地址：桃園市中壢區青埔六街246號</p>
+  <p>電話：<a href="tel:034220395">03-4220395</a>　Email：<a href="mailto:baptist-qingpu@outlook.com">baptist-qingpu@outlook.com</a></p>
+  <a class="line" href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">加入官方 LINE　@321fsifd</a>
+</footer>
 
 <script>
 // 牧者名單：2 到 9 人，photo 填照片檔名，沒有照片就留空
