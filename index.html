@@ -47,6 +47,8 @@ button.card{flex:0 1 220px;font:inherit;cursor:pointer;text-align:center;transit
 button.card:hover,button.card:focus{transform:scale(1.08)}
 iframe{width:100%;max-width:900px;height:340px;border:0}
 dialog{margin:auto;width:min(92vw,620px);max-height:85vh;padding:20px;border:0;border-radius:10px}
+#zoom{max-height:96vh}
+#zoom img{height:auto;max-height:none}
 dialog::backdrop{background:#0009}
 dialog img{width:100%;max-height:360px;object-fit:contain}
 h3{margin:16px 0 12px;color:var(--navy)}
@@ -116,7 +118,7 @@ footer .line:hover{background:var(--gold);color:var(--navy)}
 @keyframes slide{from{transform:translateX(-30px);opacity:.3}}
 .words{margin-bottom:18px;text-indent:2em}
 #zoom{width:fit-content;height:fit-content;max-width:94vw;padding:6px;overflow:hidden}
-#zoom img{display:block;width:auto;max-width:90vw;max-height:80vh}
+#zoom img{display:block;max-width:90vw}
 #small{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:18px;max-width:1000px;margin:18px auto 0}
 #small .card{display:flex;flex-direction:column;align-items:center;max-width:none;padding:20px 8px;color:var(--navy);border:0;border-radius:10px}
 #small svg{width:46px;height:46px;fill:var(--gold)}
@@ -433,6 +435,10 @@ document.querySelectorAll(".gallery").forEach(async g => {
     draw();
   }, 4000);
 });
+
+// 大圖依照片比例盡量放大
+const big = document.querySelector("#zoom img");
+big.onload = () => big.style.width = `min(90vw, ${88 * big.naturalWidth / big.naturalHeight}vh)`;
 </script>
 </body>
 </html>
