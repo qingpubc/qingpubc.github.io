@@ -68,6 +68,25 @@ footer{margin-top:auto}
 footer a{color:#fff;overflow-wrap:anywhere}
 footer .line{display:inline-block;margin-top:10px;padding:4px 18px;border:1px solid var(--gold);border-radius:20px;color:#fff;font-size:.95rem;text-decoration:none}
 footer .line:hover{background:var(--gold);color:var(--navy)}
+.intro{max-width:760px;margin:0 auto 48px;text-align:left}
+.intro p{margin-bottom:14px;text-indent:2em}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1000px;margin:0 auto 48px}
+.time{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:8px;box-shadow:0 6px 22px #0000001f;padding:28px 10px 20px}
+.time svg{width:56px;height:56px;fill:var(--navy)}
+.time h3{margin:10px 0 4px}
+.time b{font-weight:400;font-size:1.1rem}
+.time small{color:#6f7d8c}
+.time a{margin-top:auto;padding-top:20px;color:#6f7d8c;font-size:.9rem;text-decoration:none}
+.time a:hover{color:var(--navy)}
+.place{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1000px;margin:12px auto 18px}
+.place iframe{display:block;height:320px}
+.photo{position:relative;height:320px;background:var(--mist);display:grid;place-items:center}
+.photo img:not([hidden]){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gap{margin-top:48px}
+.traffic{max-width:1000px;margin:auto;text-align:left}
+.traffic>div{background:var(--mist);border-radius:8px;padding:4px 24px 18px;margin-bottom:16px}
+@media(max-width:800px){.times{grid-template-columns:repeat(2,1fr)}.place{grid-template-columns:1fr}}
+@media(max-width:400px){.times{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -101,8 +120,21 @@ footer .line:hover{background:var(--gold);color:var(--navy)}
   <div class="team" id="team"></div>
 </section>
 
-<section id="about"><h2>關於我們</h2><div class="cards" id="aboutBox">資料載入中…</div>
-<iframe title="教會地圖" loading="lazy" src="https://maps.google.com/maps?q=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E9%9D%92%E5%9F%94%E5%85%AD%E8%A1%97246%E8%99%9F&z=16&output=embed"></iframe></section>
+<section id="about"><h2>教會簡介</h2>
+<div class="intro"><p>青埔浸信會成立於2010年8月15日，是一所以聖經真理為根基、以耶穌基督的愛為中心的教會。我們相信，教會不只是一個聚會的地方，更是一個讓人認識上帝、經歷生命更新，並在愛中彼此扶持、共同成長的屬靈家園。</p><p>我們的異象是成為一間「健康有影響力的教會」，盼望透過穩定靈修、委身小組、參與事奉及傳揚福音，幫助每一位弟兄姊妹在信仰中扎根，成為跟隨基督、活出使命的門徒。</p><p>我們重視家庭與世代的信仰傳承，也積極投入社區關懷，透過兒童與青少年事工、社區成長課程、福音活動及弱勢關懷，將從基督而來的愛與祝福帶進社區。</p><p>青埔浸信會期待成為青埔地區的祝福，讓更多人有機會認識耶穌、經歷祂的恩典。無論你是慕道朋友、尋找教會的基督徒，或渴望找到屬靈家園的家庭，都歡迎來到青埔浸信會，與我們一起敬拜、成長，在基督的愛中建立美好的生命！</p></div>
+<h2>主日崇拜</h2><div class="times" id="times"></div>
+<h2>聚會地點</h2><p>中壢區青埔六街246號</p>
+<div class="place">
+  <div><iframe title="教會地圖" loading="lazy" src="https://maps.google.com/maps?q=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E9%9D%92%E5%9F%94%E5%85%AD%E8%A1%97246%E8%99%9F&z=16&output=embed"></iframe></div>
+  <div class="photo"><span>教會外觀照片</span><img id="churchPhoto" alt="青埔浸信會外觀" hidden></div>
+</div>
+<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=%E6%A1%83%E5%9C%92%E5%B8%82%E4%B8%AD%E5%A3%A2%E5%8D%80%E9%9D%92%E5%9F%94%E5%85%AD%E8%A1%97246%E8%99%9F">開啟 Google 地圖導航</a>
+<h2 class="gap">交通資訊</h2>
+<div class="traffic">
+  <div><h3>🚄 高鐵</h3><p>搭至「桃園站」，步行約15分鐘，或搭計程車約5分鐘，亦可轉乘公車</p></div>
+  <div><h3>🚇 機場捷運</h3><p>搭至「A18 高鐵桃園站」，出站後步行前往</p></div>
+  <div><h3>🚌 公車</h3><p><strong>L209</strong>：中壢區免費公車（青埔灰線），同心公園站下車</p><p><strong>5081、5081A</strong>：桃園客運（中壢－高鐵桃園站），青埔致遠一路口（青埔國小附近）下車</p><p><strong>5087、5087A</strong>：桃園客運，廣天寺站下車</p></div>
+</div></section>
 <section id="group" class="soon"><h2>團契聚會</h2><div class="cards" id="groupBox">資料載入中…</div>
 <h2>小組聚會</h2><p>點選小組看介紹</p><div class="cards" id="small"></div></section>
 <dialog id="dlg"><button onclick="dlg.close()">關閉 ✕</button><div id="dlgBody"></div></dialog>
@@ -196,7 +228,8 @@ fetch(API).then(r => r.json()).then(d => {
     return rows.length ? `<div class="card"><h3>${name}</h3>${rows.map(r => `<strong>${esc(r[1])}</strong>：${link(r[2])}`).join("\n")}</div>` : "";
   }).join("");
   if (d.info) {
-    document.getElementById("aboutBox").innerHTML = cards(["聚會時間","聯絡資訊","交通方式"]);
+    const rows = d.info.filter(r => r[0] === "聚會時間");
+    if (rows.length) drawTimes(rows);
     document.getElementById("groupBox").innerHTML = cards(["青少年牧區","兒童牧區"]);
   }
   const groups = (d.groups || []).filter(g => g[0]);
@@ -268,6 +301,31 @@ function route(){
 }
 addEventListener("hashchange", route);
 route();
+
+// 教會外觀照片：上傳 church.jpg 或 church.png 即自動顯示
+const photo = document.getElementById("churchPhoto");
+const names = ["church.jpg","church.jpg.jpg","church.JPG","church.jpg.JPG","church.png","church.png.png","church.jpeg"];
+let tried = 0;
+photo.onload = () => photo.hidden = false;
+photo.onerror = () => { if (++tried < names.length) photo.src = names[tried]; };
+photo.src = names[0];
+
+// 主日崇拜卡片。資料列：[區塊, 名稱, 時間, 地點(可空白)]
+function drawTimes(rows){
+  const e = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const look = {
+    "成人主日": ["M11 1h2v3h3v2h-3v2l5 4v10h-4v-5a2 2 0 0 0-4 0v5H6V12l5-4V6H8V4h3zM1 16l4-2v8H1zM23 16l-4-2v8h4z", "#media"],
+    "青年崇拜": ["M9 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM17 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 21c0-5 3-8 7-8s7 3 7 8zM17 21c0-3-1-5-2-7 4-2 7 1 7 7z", "#group"],
+    "兒童主日學": ["M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM3 13l6 1h6l6-1 1 3-6 2v4h-8v-4l-6-2z", "#group"],
+    "禱告會": ["M12 21S2 14.5 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 6.500-10 13-10 13z", "#join"]
+  };
+  document.getElementById("times").innerHTML = rows.map(([, name, text, place]) => {
+    const [, day, time] = String(text).match(/^(\D*)(.*)$/);
+    const [icon, to] = look[name] || look["成人主日"];
+    return `<div class="time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><h3>${e(name)}</h3><b>${e(time)}</b><small>${e([day, place].filter(Boolean).join("。"))}</small><a href="${to}">更多資訊</a></div>`;
+  }).join("");
+}
+drawTimes([["","成人主日","每週日上午10:00-11:30"],["","青年崇拜","每週日上午10:00-11:30"],["","兒童主日學","週日上午10:00-11:30","3樓兒主教室"],["","禱告會","週三晚上7:30-9:00"]]);
 </script>
 </body>
 </html>
