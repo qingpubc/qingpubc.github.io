@@ -359,12 +359,26 @@ fetch(API).then(r => r.json()).then(d => {
   // 媒體專區：固定(手動)的影片優先，其餘自動抓播放清單最新影片
   const day = t => (String(t).match(/\d+/g) || []).map(x => x.padStart(2, "0")).join("");
   const vid = u => (String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+  // 從 YouTube 標題拆出文字，例如 20261220青埔浸信會聖誕主日詩班獻詩--祢是主
+  const fromTitle = (c, v) => {
+    const [, y, m, dd, rest] = v.title.match(/^(20\d\d)(\d\d)(\d\d)\s*(.*)$/) || [null, "", "", "", v.title];
+    const date = y ? `${y}.${m}.${dd}` : v.date;
+    const text = rest.replace("青埔浸信會", "").trim();
+    if (c === "詩班獻詩") {
+      const [head, ...song] = text.split(/\s*(?:--+|－+|—+)\s*/);
+      const occasion = head.replace("詩班", "");
+      return [c, "", y + (/^\d/.test(occasion) ? " " : "") + occasion, song.join("－"), date];
+    }
+    // 主日崇拜：標題若寫成 日期｜講題｜講員 就自動分兩行
+    const parts = text.split(/[｜|]/).map(x => x.trim()).filter(Boolean);
+    return [c, "", parts[0] || "主日崇拜", parts[1] || "", date];
+  };
   document.getElementById("mediaBox").innerHTML = [["主日崇拜",6],["詩班獻詩",3],["特殊活動",3]].map(([c, max], n) => {
     const mine = (d.media || []).filter(r => r[0] === c && vid(r[1]))
       .sort((p, q) => day(q[4]).localeCompare(day(p[4])));
     const auto = ((d.auto || {})[c] || []).map(v => {
       const own = mine.find(r => vid(r[1]) === v.id); // 試算表有同一支影片，就用手填的文字
-      return {id: v.id, row: own || [c, "", v.title, "", v.date]};
+      return {id: v.id, row: own || fromTitle(c, v)};
     });
     const manual = mine.map(r => ({id: vid(r[1]), row: r}));
     const flag = x => String(x.row[5] || "").trim();
