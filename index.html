@@ -185,6 +185,8 @@ fieldset{border:0}
 .pray a{padding:3px 16px;border:1px solid var(--gold);border-radius:20px;color:var(--navy);text-decoration:none;font-size:.95rem}
 .pray a:hover{background:var(--gold)}
 @media(max-width:700px){.join-row{grid-template-columns:1fr}.join-art svg{max-width:260px}}
+.range{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.range span{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -254,9 +256,8 @@ fieldset{border:0}
 <div class="two"><label>姓名<input name="name" required maxlength="50"></label>
 <label>連絡電話<input name="phone" type="tel" maxlength="30"></label></div>
 <label>Email<input name="email" type="email" maxlength="100"></label>
-<fieldset><legend>您較方便的聯繫時間</legend><div class="two">
-<label>開始<select name="from"><option value="">請選擇</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label>
-<label>結束<select name="to"><option value="">請選擇</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label></div></fieldset>
+<fieldset><legend>您較方便的聯繫時間（幾點到幾點）</legend><div class="range">
+<label><select name="from" aria-label="開始時間"><option value="">請選擇</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label><span>〜</span><label><select name="to" aria-label="結束時間"><option value="">請選擇</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option></select></label></div></fieldset>
 <label>留言<textarea name="message" rows="3" maxlength="1000"></textarea></label>
 <input name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p><small>您填寫的資料僅供教會同工與您聯繫使用。</small></p>
