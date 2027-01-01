@@ -155,6 +155,14 @@ footer{border-top:3px solid var(--gold)}
 #news{padding:0}
 #newsBox .card{color:var(--ink);box-shadow:0 6px 20px #173a5e33}
 #newsBox .cards{margin:24px auto 0}
+.v1{font-weight:400}
+.yt{display:block;position:relative;width:100%;aspect-ratio:16/9;margin-bottom:10px;padding:0;border:0;background:#000;cursor:pointer}
+.yt img{display:block;width:100%;height:100%;object-fit:cover}
+.yt::after{content:"▶";position:absolute;left:50%;top:50%;translate:-50% -50%;width:44px;height:44px;border-radius:50%;background:#0007;color:#fff;font-size:16px;line-height:44px;padding-left:3px}
+.yt:hover::after{background:#c59a45dd}
+.sub{margin-top:36px}
+.sub .line{display:inline-block;padding:8px 28px;border:1px solid var(--gold);border-radius:28px;color:#fff;font-size:1rem;font-weight:400;text-decoration:none}
+.sub .line:hover{background:var(--gold);color:var(--navy)}
 </style>
 </head>
 <body>
@@ -214,8 +222,7 @@ footer{border-top:3px solid var(--gold)}
 <dialog id="zoom" onclick="this.close()"><img alt="放大照片"></dialog>
 <dialog id="dlg"><div id="dlgBody"></div><button class="btn close" onclick="dlg.close()">關閉 ✕</button></dialog>
 <section id="news"><div id="newsBox">資料載入中…</div></section>
-<section id="media"><div id="mediaBox"><div class="band dark">資料載入中…</div></div>
-<div class="band sub"><a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">歡迎訂閱我們的YOUTUBE頻道<br>觀看更多影片</a></div></section>
+<section id="media"><div id="mediaBox"><div class="band dark">資料載入中…</div></div></section>
 <section id="join"><h2>歡迎加入我們</h2><p>歡迎您來參加聚會！電話：<a href="tel:034220395">03-4220395</a>　LINE：<a href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">@321fsifd</a></p>
 <h3>留下您的聯絡方式</h3>
 <form id="contact">
@@ -389,9 +396,9 @@ fetch(API).then(r => r.json()).then(d => {
     const list = pinned.concat(rest).slice(0, max);
     return `<div class="band${n % 2 ? "" : " dark"}"><h2>${c}</h2><div class="videos">` + list.map(({id, row}) => {
       const second = c === "特殊活動" ? row[4] : row[3];
-      return `<div><iframe loading="lazy" title="${esc(row[2])}" src="https://www.youtube.com/embed/${id}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      return `<div><button class="yt" data-id="${id}" aria-label="播放 ${esc(row[2])}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></button>
         <p class="v1">${esc(row[2])}</p><p class="v2">${esc(second)}</p>${c === "主日崇拜" ? `<p class="v3">${esc(row[4])}</p>` : ""}</div>`;
-    }).join("") + "</div></div>";
+    }).join("") + "</div>" + (n === 2 ? '<p class="sub"><a class="line" href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">歡迎訂閱我們的YOUTUBE頻道<br>觀看更多影片</a></p>' : "") + "</div>";
   }).join("");
 }).catch(e => console.log("讀取試算表失敗", e));
 document.getElementById("contact").onsubmit = async e => {
@@ -476,6 +483,20 @@ document.querySelectorAll(".gallery").forEach(async g => {
 // 大圖依照片比例盡量放大
 const big = document.querySelector("#zoom img");
 big.onload = () => big.style.width = `min(90vw, ${88 * big.naturalWidth / big.naturalHeight}vh)`;
+
+// 點縮圖才載入 YouTube 播放器
+document.getElementById("mediaBox").onclick = e => {
+  const b = e.target.closest(".yt");
+  if (!b) return;
+  const f = document.createElement("iframe");
+  f.src = `https://www.youtube.com/embed/${b.dataset.id}?autoplay=1`;
+  f.title = b.getAttribute("aria-label");
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  b.replaceWith(f);
+};
+// 換頁時停止播放
+addEventListener("hashchange", () => document.querySelectorAll("#mediaBox iframe").forEach(f => f.src = f.src.replace("autoplay=1", "autoplay=0")));
 </script>
 </body>
 </html>
