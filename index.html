@@ -53,8 +53,17 @@ dialog::backdrop{background:#0009}
 dialog img{width:100%;max-height:360px;object-fit:contain}
 h3{margin:16px 0 12px;color:var(--navy)}
 .card img{width:100%;margin-bottom:10px}
-.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:1100px;margin:0 auto 24px}
-.videos iframe{height:auto;aspect-ratio:16/9;max-width:none}
+.videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1100px;margin:24px auto 0}
+.videos iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;max-width:none;margin-bottom:10px}
+.v1{font-size:1.3rem;font-weight:700;line-height:1.5;color:var(--navy)}
+.v2{font-size:1.05rem;color:#8a6420}
+.v3{font-size:.85rem;opacity:.7}
+.dark .v1{color:#fff}
+.dark .v2{color:#e7c274}
+#media{padding:0}
+.sub a{font-size:1.15rem;font-weight:700;color:var(--navy)}
+@media(max-width:800px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.videos{grid-template-columns:1fr}}
 .btn{display:inline-block;padding:10px 24px;border:0;border-radius:6px;background:var(--navy);color:#fff;font:inherit;text-decoration:none;cursor:pointer}
 form{max-width:480px;margin:0 auto 24px;text-align:left}
 label{display:block;margin-bottom:10px}
@@ -205,8 +214,8 @@ footer{border-top:3px solid var(--gold)}
 <dialog id="zoom" onclick="this.close()"><img alt="放大照片"></dialog>
 <dialog id="dlg"><div id="dlgBody"></div><button class="btn close" onclick="dlg.close()">關閉 ✕</button></dialog>
 <section id="news"><div id="newsBox">資料載入中…</div></section>
-<section id="media" class="soon"><h2>媒體專區</h2><div id="mediaBox">資料載入中…</div>
-<p>歡迎訂閱我們的 <a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">YouTube 頻道</a>，觀看更多影片</p></section>
+<section id="media"><div id="mediaBox"><div class="band dark">資料載入中…</div></div>
+<div class="band sub"><a href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">歡迎訂閱我們的YOUTUBE頻道<br>觀看更多影片</a></div></section>
 <section id="join"><h2>歡迎加入我們</h2><p>歡迎您來參加聚會！電話：<a href="tel:034220395">03-4220395</a>　LINE：<a href="https://line.me/R/ti/p/@321fsifd" target="_blank" rel="noopener">@321fsifd</a></p>
 <h3>留下您的聯絡方式</h3>
 <form id="contact">
@@ -347,19 +356,28 @@ fetch(API).then(r => r.json()).then(d => {
     img.src = encodeURIComponent(tries[0]);
   });
 
-  // 媒體專區：每類顯示最新 6 支
+  // 媒體專區：固定(手動)的影片優先，其餘自動抓播放清單最新影片
   const day = t => (String(t).match(/\d+/g) || []).map(x => x.padStart(2, "0")).join("");
-  const labels = {"主日崇拜":["講題","講員"], "詩班獻詩":["節期","曲名"], "兒主獻詩":["節期","曲名"], "特殊活動":["活動名稱","日期"]};
-  document.getElementById("mediaBox").innerHTML = Object.entries(labels).map(([c, [x, y]]) => {
-    const rows = (d.media || []).filter(r => r[0] === c && r[1])
-      .sort((p, q) => day(q[4]).localeCompare(day(p[4]))).slice(0, 6);
-    return `<h3>${c}</h3><div class="videos">` + rows.map(r => {
-      const id = (r[1].match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
-      if (!id) return "";
-      const second = c === "特殊活動" ? r[4] : r[3];
-      return `<div><iframe loading="lazy" title="${esc(r[2])}" src="https://www.youtube.com/embed/${id}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        <div><strong>${x}：</strong>${esc(r[2])}</div><div><strong>${y}：</strong>${esc(second)}</div>${c === "主日崇拜" ? `<div>${esc(r[4])}</div>` : ""}</div>`;
-    }).join("") + "</div>";
+  const vid = u => (String(u).match(/(?:v=|youtu\.be\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+  document.getElementById("mediaBox").innerHTML = [["主日崇拜",6],["詩班獻詩",3],["特殊活動",3]].map(([c, max], n) => {
+    const mine = (d.media || []).filter(r => r[0] === c && vid(r[1]))
+      .sort((p, q) => day(q[4]).localeCompare(day(p[4])));
+    const auto = ((d.auto || {})[c] || []).map(v => {
+      const own = mine.find(r => vid(r[1]) === v.id); // 試算表有同一支影片，就用手填的文字
+      return {id: v.id, row: own || [c, "", v.title, "", v.date]};
+    });
+    const manual = mine.map(r => ({id: vid(r[1]), row: r}));
+    const flag = x => String(x.row[5] || "").trim();
+    const pinned = manual.filter(x => flag(x) === "固定");
+    const hidden = manual.filter(x => flag(x) === "隱藏").map(x => x.id);
+    const rest = (auto.length ? auto : manual)
+      .filter(x => !hidden.includes(x.id) && !pinned.some(p => p.id === x.id));
+    const list = pinned.concat(rest).slice(0, max);
+    return `<div class="band${n % 2 ? "" : " dark"}"><h2>${c}</h2><div class="videos">` + list.map(({id, row}) => {
+      const second = c === "特殊活動" ? row[4] : row[3];
+      return `<div><iframe loading="lazy" title="${esc(row[2])}" src="https://www.youtube.com/embed/${id}" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <p class="v1">${esc(row[2])}</p><p class="v2">${esc(second)}</p>${c === "主日崇拜" ? `<p class="v3">${esc(row[4])}</p>` : ""}</div>`;
+    }).join("") + "</div></div>";
   }).join("");
 }).catch(e => console.log("讀取試算表失敗", e));
 document.getElementById("contact").onsubmit = async e => {
