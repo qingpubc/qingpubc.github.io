@@ -448,11 +448,13 @@ fetch(API).then(r => r.json()).then(d => {
     });
     const manual = mine.map(r => ({id: vid(r[1]), row: r}));
     const flag = x => String(x.row[5] || "").trim();
-    const pinned = manual.filter(x => flag(x) === "固定");
-    const hidden = manual.filter(x => flag(x) === "隱藏").map(x => x.id);
-    const rest = (auto.length ? auto : manual)
-      .filter(x => !hidden.includes(x.id) && !pinned.some(p => p.id === x.id));
-    const list = pinned.concat(rest).slice(0, max);
+    const order = String(((d.info || []).find(r => r[0] === "順序-" + c) || [])[2] || "").split(",");
+    const rank = x => flag(x) === "固定" ? -2 : order.indexOf(x.id); // 固定 → 新影片 → 自訂順序
+    const list = auto.concat(manual.filter(m => !auto.some(a => a.id === m.id)))
+      .filter(x => flag(x) !== "隱藏")
+      .sort((p, q) => day(q.row[4]).localeCompare(day(p.row[4])))
+      .sort((p, q) => rank(p) - rank(q))
+      .slice(0, max);
     return `<div class="band${n % 2 ? "" : " dark"}"><h2>${c}</h2><div class="videos">` + list.map(({id, row}) => {
       const second = c === "特殊活動" || c === "年度回顧" ? row[4] : row[3];
       return `<div><button class="yt" data-id="${id}" aria-label="播放 ${esc(row[2])}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></button>
