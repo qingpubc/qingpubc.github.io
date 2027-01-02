@@ -458,6 +458,18 @@ fetch(API).then(r => r.json()).then(d => {
         <p class="v1">${esc(row[2])}</p><p class="v2">${esc(second)}</p>${c === "主日崇拜" ? `<p class="v3">${esc(row[4])}</p>` : ""}</div>`;
     }).join("") + "</div>" + (n === 3 ? '<p class="sub"><a class="line" href="https://www.youtube.com/channel/UCsl6HBPJFMG4VV4Teb6Ayzg" target="_blank" rel="noopener">歡迎訂閱我們的YOUTUBE頻道<br>觀看更多影片</a></p>' : "") + "</div>";
   }).join("");
+  // 交通資訊與歡迎詞（後台可修改）
+  const pick = k => (d.info || []).filter(r => r[0] === k && r[2]);
+  const way = pick("交通方式"), tr = document.querySelector(".traffic");
+  if (way.length && tr) tr.innerHTML = [["🚄 高鐵", r => r[1] === "高鐵"], ["🚇 機場捷運", r => r[1] === "機場捷運"], ["🚌 公車", r => !["高鐵","機場捷運"].includes(r[1])]]
+    .map(([t, f]) => [t, way.filter(f)]).filter(x => x[1].length)
+    .map(([t, rs]) => `<div><h3>${t}</h3>${rs.map(r => `<p>${t.includes("公車") ? `<strong>${esc(r[1])}</strong>：` : ""}${esc(r[2])}</p>`).join("")}</div>`).join("");
+  const hello = Object.fromEntries(pick("歡迎詞").map(r => [r[1], r[2]]));
+  if (hello["標題"]) document.querySelector("#join h2").textContent = hello["標題"];
+  if (hello["內文"]) {
+    const ps = hello["內文"].split(/\n+/).filter(x => x.trim());
+    document.querySelector("#join .intro").innerHTML = ps.map((p, i) => `<p>${i === ps.length - 1 ? `<strong>${esc(p)}</strong>` : esc(p)}</p>`).join("");
+  }
 }).catch(e => console.log("讀取試算表失敗", e));
 document.getElementById("contact").onsubmit = async e => {
   e.preventDefault();
