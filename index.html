@@ -207,13 +207,14 @@ footer .line{margin:10px 5px 0}
 #small .card{width:100%;height:100%;min-width:0;margin:0;overflow-wrap:anywhere}
 @media(max-width:800px){#small{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#small .card{padding:16px 6px;font-size:.88rem}}
 .pills{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media(max-width:600px){header nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}header nav a{padding:5px 0;text-align:center}}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="#home"><img src="logo.png.png" alt="青埔浸信會 logo"><h1>青埔浸信會</h1></a>
   <nav>
-    <a href="#home">關於我們</a>
+    
     <a href="#about">本會介紹</a><a href="#group">團契聚會</a><a href="#news">最新消息</a>
     <a href="#media">媒體專區</a><a href="#join">加入我們</a><a href="#give">奉獻資訊</a>
   </nav>
