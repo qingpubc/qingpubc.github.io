@@ -334,6 +334,7 @@ show(0);
 const API = "https://script.google.com/macros/s/AKfycbxLgznK07Fygsoni3m1Ssv-MKQHSzmG7clAt_mbg_1VTuQb0Z0Zm1lLnpUrAyRdFoE/exec";
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 fetch(API).then(r => r.json()).then(d => {
+  setAlbums(d.albums || []);
   const set = Object.fromEntries(d.settings);
   const v = document.querySelector(".vision");
   if (set["年度異象"]) v.querySelector("p").textContent = set["年度異象"];
@@ -470,7 +471,7 @@ fetch(API).then(r => r.json()).then(d => {
     const ps = hello["內文"].split(/\n+/).filter(x => x.trim());
     document.querySelector("#join .intro").innerHTML = ps.map((p, i) => `<p>${i === ps.length - 1 ? `<strong>${esc(p)}</strong>` : esc(p)}</p>`).join("");
   }
-}).catch(e => console.log("讀取試算表失敗", e));
+}).catch(e => { setAlbums([]); console.log("讀取試算表失敗", e); });
 document.getElementById("contact").onsubmit = async e => {
   e.preventDefault();
   const f = e.target, msg = document.getElementById("msg"), btn = f.querySelector("button");
@@ -524,11 +525,14 @@ drawTimes([["","成人主日","每週日上午10:00-11:30"],["","青年崇拜","
 
 // 牧區相片：上傳 youth1、youth2… 或 kids1、kids2…（jpg 或 png）即自動輪播
 const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(src); i.onerror = () => ok(null); i.src = src; });
+let setAlbums;
+const albumData = new Promise(ok => setAlbums = ok);
 document.querySelectorAll(".gallery").forEach(async g => {
   const figs = g.querySelectorAll("figure");
   figs.forEach(f => f.textContent = "活動照片");
-  const list = [];
-  for (let k = 1; k <= 20; k++) {
+  const managed = (await albumData).filter(r => r[0] === g.dataset.prefix);
+  const list = managed.map(r => r[1]).filter(Boolean).map(encodeURIComponent);
+  for (let k = 1; !managed.length && k <= 20; k++) { // 後台尚未管理時，沿用編號檔名
     let found = null;
     for (const x of [".jpg", ".jpg.jpg", ".JPG", ".jpg.JPG", ".png", ".png.png", ".jpeg"])
       if ((found = await load(g.dataset.prefix + k + x))) break;
